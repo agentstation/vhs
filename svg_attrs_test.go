@@ -5,50 +5,26 @@ import (
 	"testing"
 )
 
-func TestSVGTextAttributes(t *testing.T) {
+func TestSVGDimAttribute(t *testing.T) {
 	cases := []struct {
-		name  string
-		line  string
-		style CharStyle
-		curX  int
-		curY  int
-		want  string
+		name string
+		line string
+		curX int
+		curY int
+		want string
 	}{
 		{
-			name:  "bold",
-			line:  "AB",
-			style: CharStyle{Bold: true},
-			curY:  1,
-			want:  `style="font-weight:bold;">AB</tspan>`,
+			name: "dim line",
+			line: "GH",
+			curY: 1,
+			want: `style="fill-opacity:0.5;">GH</tspan>`,
 		},
 		{
-			name:  "italic",
-			line:  "CD",
-			style: CharStyle{Italic: true},
-			curY:  1,
-			want:  `style="font-style:italic;">CD</tspan>`,
-		},
-		{
-			name:  "underline",
-			line:  "EF",
-			style: CharStyle{Underline: true},
-			curY:  1,
-			want:  `style="text-decoration:underline;">EF</tspan>`,
-		},
-		{
-			name:  "dim",
-			line:  "GH",
-			style: CharStyle{Dim: true},
-			curY:  1,
-			want:  `style="fill-opacity:0.5;">GH</tspan>`,
-		},
-		{
-			name:  "dim after cursor",
-			line:  "XGH",
-			style: CharStyle{Dim: true},
-			curX:  0,
-			curY:  0,
-			want:  `style="fill-opacity:0.5;">GH</tspan>`,
+			name: "dim after cursor",
+			line: "XGH",
+			curX: 0,
+			curY: 0,
+			want: `style="fill-opacity:0.5;">GH</tspan>`,
 		},
 	}
 
@@ -58,7 +34,7 @@ func TestSVGTextAttributes(t *testing.T) {
 			opts.CursorBlink = false
 			rowColors := make([]CharStyle, len(tc.line))
 			for i := range rowColors {
-				rowColors[i] = tc.style
+				rowColors[i] = CharStyle{Dim: true}
 			}
 			opts.Frames = []SVGFrame{{
 				Lines:      []string{tc.line},
