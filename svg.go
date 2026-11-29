@@ -24,6 +24,7 @@ const (
 	fontWeightBold          = "font-weight:bold;"
 	fontStyleItalic         = "font-style:italic;"
 	textDecorationUnderline = "text-decoration:underline;"
+	fillOpacityDim          = "fill-opacity:0.5;"
 	svgDefaultFontFamily    = "monospace"
 )
 
@@ -51,6 +52,7 @@ type CharStyle struct {
 	Bold      bool
 	Italic    bool
 	Underline bool
+	Dim       bool
 }
 
 // SVGConfig contains the full configuration for SVG generation.
@@ -1384,6 +1386,9 @@ func (g *SVGGenerator) generateState(index int, state *TerminalState) string {
 							if style.Underline {
 								styleStr += textDecorationUnderline
 							}
+							if style.Dim {
+								styleStr += fillOpacityDim
+							}
 						}
 
 						// Collect characters with same style
@@ -1410,6 +1415,9 @@ func (g *SVGGenerator) generateState(index int, state *TerminalState) string {
 								}
 								if nextStyle.Underline {
 									nextStyleStr += textDecorationUnderline
+								}
+								if nextStyle.Dim {
+									nextStyleStr += fillOpacityDim
 								}
 							}
 
@@ -1519,6 +1527,9 @@ func (g *SVGGenerator) renderTextSegment(sb *strings.Builder, text string, lineI
 			if style.Underline {
 				styleStr += textDecorationUnderline
 			}
+			if style.Dim {
+				styleStr += fillOpacityDim
+			}
 		}
 
 		// Collect characters with same style
@@ -1546,6 +1557,9 @@ func (g *SVGGenerator) renderTextSegment(sb *strings.Builder, text string, lineI
 				}
 				if nextStyle.Underline {
 					nextStyleStr += textDecorationUnderline
+				}
+				if nextStyle.Dim {
+					nextStyleStr += fillOpacityDim
 				}
 			}
 
@@ -1974,9 +1988,10 @@ func CaptureSVGFrame(page *rod.Page, timestamp float64) (*SVGFrame, error) {
 							char: chars || ' ',
 							fgColor: fgColor === null ? '' : fgColor,
 							bgColor: bgColor === null ? '' : bgColor,
-							bold: cell.isBold() === 1,
-							italic: cell.isItalic() === 1,
-							underline: cell.isUnderline() === 1
+							bold: !!cell.isBold(),
+							italic: !!cell.isItalic(),
+							underline: !!cell.isUnderline(),
+							dim: !!cell.isDim()
 						});
 					}
 				}
@@ -2072,6 +2087,7 @@ func CaptureSVGFrame(page *rod.Page, timestamp float64) (*SVGFrame, error) {
 					Bold:      charData.Get("bold").Bool(),
 					Italic:    charData.Get("italic").Bool(),
 					Underline: charData.Get("underline").Bool(),
+					Dim:       charData.Get("dim").Bool(),
 				}
 				lineStyles = append(lineStyles, style)
 			}
